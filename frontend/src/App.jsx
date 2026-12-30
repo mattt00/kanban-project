@@ -7,47 +7,13 @@ import {
 } from "./api/tasksApi";
 import KanbanBoard from "./components/KanbanBoard";
 import TaskForm from "./components/TaskForm";
-import LoginScreen from "./components/LoginScreen";
-import { logoutApi } from "./api/authApi";
-import { roleLabels } from "./data/roles";
 import "./index.css";
 import "./App.css";
 
 export default function App() {
   const [tasks, setTasks] = useState([]);
-  const [currentUser, setCurrentUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem("currentUser");
-      return saved ? JSON.parse(saved) : null;
-    } catch {
-      return null;
-    }
-  });
-
-  const login = (user, token) => {
-    localStorage.setItem("token", token);
-    localStorage.setItem("currentUser", JSON.stringify(user));
-    setCurrentUser(user);
-  };
-
-  const logout = async () => {
-    try {
-      await logoutApi();
-    } catch (error) {
-      console.error("Błąd wylogowania:", error);
-    }
-
-    localStorage.removeItem("token");
-    localStorage.removeItem("currentUser");
-    setTasks([]);
-    setCurrentUser(null);
-  };
 
   useEffect(() => {
-    if (!currentUser) {
-      return;
-    }
-
     getTasks()
       .then((data) => {
         setTasks(data);
@@ -55,8 +21,7 @@ export default function App() {
       .catch((error) => {
         console.error("Błąd pobierania zadań:", error);
       });
-  }, [currentUser]);
-
+  }, []);
   const addTask = async (newTask) => {
     try {
       const createdTask = await createTaskApi({
@@ -126,29 +91,12 @@ export default function App() {
       return false;
     }
   };
-
-  if (!currentUser) {
-    return <LoginScreen onLogin={login} />;
-  }
-
   return (
     <div className="app">
       <header className="app-header">
         <div>
           <h1>Kanban Project</h1>
           <p>Frontend MVP w React</p>
-        </div>
-
-        <div className="current-user">
-          <span>
-            Zalogowano jako <strong>{currentUser.name}</strong>
-          </span>
-          <span className={`role-badge role-${currentUser.role}`}>
-            {roleLabels[currentUser.role] || currentUser.role}
-          </span>
-          <button type="button" onClick={logout}>
-            Wyloguj
-          </button>
         </div>
       </header>
 
