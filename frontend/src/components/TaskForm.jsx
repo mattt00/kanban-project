@@ -10,16 +10,13 @@ export default function TaskForm({ onAddTask }) {
 
     if (!title.trim()) return;
 
-    await onAddTask({
-      project_id: 1,
-      title,
-      description,
-      status: "todo",
-      priority,
-    });
+    const success = await onAddTask({ title, description, priority });
 
-    setTitle("");
-    setDescription("");
+    if (success) {
+      setTitle("");
+      setDescription("");
+      setPriority("medium");
+    }
     setPriority("medium");
   };
 

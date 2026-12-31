@@ -2,9 +2,9 @@ import { useState } from "react";
 import TaskEditForm from "./TaskEditForm";
 
 const columns = [
-  { key: "todo", title: "To Do" },
-  { key: "in_progress", title: "In Progress" },
-  { key: "done", title: "Done" },
+  { key: "todo", title: "Do zrobienia" },
+  { key: "in_progress", title: "W trakcie" },
+  { key: "done", title: "Zakończone" },
 ];
 
 const priorityLabels = {
@@ -123,12 +123,11 @@ export default function KanbanBoard({
                         </div>
 
                         <p>{task.description}</p>
-                        <small>{task.project?.name}</small>
 
                         <div className="task-actions">
                           {task.status !== "todo" && (
                             <button onClick={() => onDragEndTask(task.id, "todo")}>
-                              Do To Do
+                              Przenieś do Do zrobienia
                             </button>
                           )}
 
@@ -136,13 +135,13 @@ export default function KanbanBoard({
                             <button
                               onClick={() => onDragEndTask(task.id, "in_progress")}
                             >
-                              Do In Progress
+                              Przenieś do W trakcie
                             </button>
                           )}
 
                           {task.status !== "done" && (
                             <button onClick={() => onDragEndTask(task.id, "done")}>
-                              Do Done
+                              Przenieś do Zakończone
                             </button>
                           )}
 

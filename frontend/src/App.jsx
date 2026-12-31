@@ -9,9 +9,17 @@ import KanbanBoard from "./components/KanbanBoard";
 import TaskForm from "./components/TaskForm";
 import "./index.css";
 import "./App.css";
+import { getProjects, createProjectApi } from "./api/projectsApi";
+import ProjectBar from "./components/ProjectBar";
 
 export default function App() {
   const [tasks, setTasks] = useState([]);
+  const [projects, setProjects] = useState([]);
+  const [selectedProjectId, setSelectedProjectId] = useState(null);
+
+  const visibleTasks = tasks.filter(
+    (task) => task.project_id === selectedProjectId
+  );
 
   useEffect(() => {
     getTasks()
@@ -21,18 +29,45 @@ export default function App() {
       .catch((error) => {
         console.error("Błąd pobierania zadań:", error);
       });
+
+    getProjects()
+      .then((data) => {
+        setProjects(data);
+        setSelectedProjectId(data[0]?.id ?? null);
+      })
+      .catch((error) => {
+        console.error("Błąd pobierania projektów:", error);
+      });
   }, []);
+
+  const addProject = async (newProject) => {
+    try {
+      const createdProject = await createProjectApi(newProject);
+
+      setProjects((prev) => [...prev, createdProject]);
+      setSelectedProjectId(createdProject.id);
+      return true;
+    } catch (error) {
+      console.error("Błąd dodawania projektu:", error);
+      alert("Nie udało się dodać projektu.");
+      return false;
+    }
+  };
+
   const addTask = async (newTask) => {
     try {
       const createdTask = await createTaskApi({
         ...newTask,
-        project_id: 1,
+        project_id: selectedProjectId,
         status: "todo",
       });
 
       setTasks((prev) => [...prev, createdTask]);
+      return true;
     } catch (error) {
       console.error("Błąd dodawania zadania:", error);
+      alert("Nie udało się dodać zadania.");
+      return false;
     }
   };
 
@@ -95,15 +130,20 @@ export default function App() {
     <div className="app">
       <header className="app-header">
         <div>
-          <h1>Kanban Project</h1>
-          <p>Frontend MVP w React</p>
+          <h1>Aplikacja webowa wspierająca zarządzanie procesem realizacji projektów</h1>
         </div>
       </header>
 
-      <TaskForm onAddTask={addTask} />
+      <ProjectBar
+        projects={projects}
+        selectedProjectId={selectedProjectId}
+        onSelectProject={setSelectedProjectId}
+        onAddProject={addProject}
+      />
 
+      {selectedProjectId && <TaskForm onAddTask={addTask} />}
       <KanbanBoard
-        tasks={tasks}
+        tasks={visibleTasks}
         onDeleteTask={deleteTask}
         onDragEndTask={updateTaskStatus}
         onEditTask={editTask}
